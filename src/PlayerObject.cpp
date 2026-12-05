@@ -9,6 +9,10 @@ void HookPlayerObject::resetStreak() {
 void HookPlayerObject::updateStreak() {
     auto mm = ModManager::sharedState();
     auto gm = GameManager::get();
+    auto playLayer = PlayLayer::get();
+
+    if (!m_waveTrail) return;
+
     m_waveTrail->m_isSolid = mm->m_solid;
 
     if(mm->m_noWave) {
@@ -23,7 +27,14 @@ void HookPlayerObject::updateStreak() {
         m_waveTrail->setBlendFunc({ 770, 771 }); 
     }
     
-    if(m_isSecondPlayer) {
+    // On newer GD versions m_isSecondPlayer is not always initialized when
+    // the wave trail is first updated. The PlayLayer pointer is authoritative.
+    auto isSecondPlayer = m_isSecondPlayer;
+    if (playLayer) {
+        isSecondPlayer = (playLayer->m_player2 == this);
+    }
+
+    if(isSecondPlayer) {
         if(mm->m_color2Enabled)
             m_waveTrail->setColor(mm->m_color2);
         else
