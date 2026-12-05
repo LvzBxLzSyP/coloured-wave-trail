@@ -23,41 +23,36 @@ void ModManager::load() {
 $on_mod(Loaded) {
     auto mm = ModManager::sharedState();
     mm->load();
-    
-    // --- 個別設定監聽 ---
-    
-    SettingChangedEvent(Mod::get(), "colour").listen([mm](auto setting) {
-        mm->m_color1 = Mod::get()->getSettingValue<ccColor3B>("colour");
-    }).leak();
-    
-    SettingChangedEvent(Mod::get(), "colour2").listen([mm](auto setting) {
-        mm->m_color2 = Mod::get()->getSettingValue<ccColor3B>("colour2");
-    }).leak();
-    
-    SettingChangedEvent(Mod::get(), "colour1Enabled").listen([mm](auto setting) {
-        mm->m_color1Enabled = Mod::get()->getSettingValue<bool>("colour1Enabled");
-    }).leak();
-    
-    SettingChangedEvent(Mod::get(), "colour2Enabled").listen([mm](auto setting) {
-        mm->m_color2Enabled = Mod::get()->getSettingValue<bool>("colour2Enabled");
-    }).leak();
-    
-    SettingChangedEvent(Mod::get(), "noWave").listen([mm](auto setting) {
-        mm->m_noWave = Mod::get()->getSettingValue<bool>("noWave");
-    }).leak();
-    
-    SettingChangedEvent(Mod::get(), "noDefaultTrail").listen([mm](auto setting) {
-        mm->m_noDefaultTrail = Mod::get()->getSettingValue<bool>("noDefaultTrail");
-    }).leak();
-    
-    SettingChangedEvent(Mod::get(), "solid").listen([mm](auto setting) {
-        mm->m_solid = Mod::get()->getSettingValue<bool>("solid");
-    }).leak();
 
-    // --- 全域設定監聽 ---
-    // 修正：手動呼叫 SettingChangedEventV3 的構造函數
-    // 傳入 "" 作為 key，代表不篩選特定設定，從而監聽該 Mod 的所有變動
-    SettingChangedEvent(Mod::get(), "").listen([mm](auto setting) {
+    listenForSettingChanges("colour", [mm](ccColor3B value) {
+        mm->m_color1 = value;
+    });
+
+    listenForSettingChanges("colour2", [mm](ccColor3B value) {
+        mm->m_color2 = value;
+    });
+
+    listenForSettingChanges("colour1Enabled", [mm](bool value) {
+        mm->m_color1Enabled = value;
+    });
+
+    listenForSettingChanges("colour2Enabled", [mm](bool value) {
+        mm->m_color2Enabled = value;
+    });
+
+    listenForSettingChanges("noWave", [mm](bool value) {
+        mm->m_noWave = value;
+    });
+
+    listenForSettingChanges("noDefaultTrail", [mm](bool value) {
+        mm->m_noDefaultTrail = value;
+    });
+
+    listenForSettingChanges("solid", [mm](bool value) {
+        mm->m_solid = value;
+    });
+
+    listenForAllSettingChanges([](std::shared_ptr<SettingV3> setting) {
         if(!PlayLayer::get())
             return;
 
@@ -68,5 +63,5 @@ $on_mod(Loaded) {
             p1->updateStreak();
             p2->updateStreak();
         }
-    }).leak();
+    });
 }
