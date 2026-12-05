@@ -24,35 +24,35 @@ $on_mod(Loaded) {
     auto mm = ModManager::sharedState();
     mm->load();
 
-    listenForSettingChanges("colour", [mm](ccColor3B value) {
+    listenForSettingChanges<ccColor3B>("colour", [mm](ccColor3B value) {
         mm->m_color1 = value;
     });
 
-    listenForSettingChanges("colour2", [mm](ccColor3B value) {
+    listenForSettingChanges<ccColor3B>("colour2", [mm](ccColor3B value) {
         mm->m_color2 = value;
     });
 
-    listenForSettingChanges("colour1Enabled", [mm](bool value) {
+    listenForSettingChanges<bool>("colour1Enabled", [mm](bool value) {
         mm->m_color1Enabled = value;
     });
 
-    listenForSettingChanges("colour2Enabled", [mm](bool value) {
+    listenForSettingChanges<bool>("colour2Enabled", [mm](bool value) {
         mm->m_color2Enabled = value;
     });
 
-    listenForSettingChanges("noWave", [mm](bool value) {
+    listenForSettingChanges<bool>("noWave", [mm](bool value) {
         mm->m_noWave = value;
     });
 
-    listenForSettingChanges("noDefaultTrail", [mm](bool value) {
+    listenForSettingChanges<bool>("noDefaultTrail", [mm](bool value) {
         mm->m_noDefaultTrail = value;
     });
 
-    listenForSettingChanges("solid", [mm](bool value) {
+    listenForSettingChanges<bool>("solid", [mm](bool value) {
         mm->m_solid = value;
     });
 
-    listenForAllSettingChanges([](std::shared_ptr<SettingV3> setting) {
+    listenForAllSettingChanges([](std::string_view key, std::shared_ptr<SettingV3> setting) {
         if(!PlayLayer::get())
             return;
 
